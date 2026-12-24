@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: python -m pip install .
+      - name: Run unit and CLI tests
+        run: python -m unittest discover -s tests -v
+      - name: Check bytecode compilation
+        run: python -m compileall -q fuse tests main.py
+      - name: Exercise installed CLI
+        run: |
+          fuse --version
+          fuse validate --config examples/factory.json
+          fuse simulate --config examples/factory.json --policy spt --output /tmp/fuse-result.json
+          fuse optimize --config examples/factory.json --objective makespan --output /tmp/fuse-optimization.json
+
+  native:
+    name: C++17 native reference
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build native executable
+        run: cmake --build build --parallel
+      - name: Run native self-test
+        run: ctest --test-dir build --output-on-failure
