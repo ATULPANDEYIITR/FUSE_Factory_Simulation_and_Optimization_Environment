@@ -2,7 +2,7 @@
 
 ## Definition of done
 
-- [x] Preserve the original repository state before implementation.
+- [x] Preserve the original repository state in the pushed `backup-before-agent` branch.
 - [x] Implement validated factory, machine, job, and operation configuration models.
 - [x] Implement deterministic, non-preemptive, event-driven multi-machine simulation.
 - [x] Report flow, waiting, throughput, WIP, utilization, tardiness, setup, energy, and cost metrics.
@@ -10,8 +10,9 @@
 - [x] Provide a documented Python CLI with safe JSON output handling.
 - [x] Retain and build the existing C++17 target as a clearly scoped native SPT reference.
 - [x] Add automated tests, examples, CI, and operational documentation.
-- [ ] Verify the committed state using a fresh network clone and observe a passing hosted CI run.
-- [ ] Create the requested backup tag and release tag when tag-creation operations are available.
+- [x] Verify GitHub Actions across Python 3.11, 3.12, 3.13, and the C++17 native build (run #2, all jobs successful).
+- [ ] Verify the committed state using a fresh network clone; the current execution environment cannot resolve github.com.
+- [ ] Create the requested backup and release tags when tag-creation operations are available.
 
 ## Prioritized milestones
 
@@ -20,7 +21,7 @@
 3. **P1 — Optimization and metrics:** deterministic policy search, production metrics, energy accounting, and structured JSON output.
 4. **P1 — Quality controls:** unit/CLI tests, C++17 smoke target, CI workflow, and error handling.
 5. **P1 — Documentation and release readiness:** setup, examples, architecture, configuration, limitations, troubleshooting, changelog, and progress.
-6. **P2 — Hosted verification:** fresh clone, remote CI completion, and release tag after all checks pass.
+6. **P2 — Final verification and release:** hosted CI passed on the implementation commit; fresh-clone verification and Git tag creation remain blocked by environment/tool limitations. No hosted deployment target exists for this local CLI.
 
 ## Decisions and scope
 
