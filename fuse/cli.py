@@ -58,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="fuse",
         description="Simulate factory job flows and compare dispatch policies.",
-        epilog="Time values are in hours. No network connection or third-party package is required.",
+        epilog="Time values are in hours. The simulation core has no third-party runtime dependencies.",
     )
     parser.add_argument("--version", action="version", version=f"FUSE {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -80,6 +80,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Candidate dispatch rules (default: all supported rules).",
     )
     _add_output_options(optimize_parser)
+
+    serve_parser = commands.add_parser("serve", help="Launch the local browser dashboard and JSON API.")
+    serve_parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: loopback only).")
+    serve_parser.add_argument("--port", type=int, default=8765, help="TCP port (default: 8765).")
     return parser
 
 
@@ -93,6 +97,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "serve":
+            from .server import serve
+
+            serve(args.host, args.port)
+            return 0
+
         config = load_config(args.config)
         if args.command == "validate":
             report = {

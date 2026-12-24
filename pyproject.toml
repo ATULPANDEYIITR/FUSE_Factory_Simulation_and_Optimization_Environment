@@ -27,3 +27,6 @@ fuse = "fuse.cli:main"
 
 [tool.setuptools]
 packages = ["fuse"]
+
+[tool.setuptools.package-data]
+fuse = ["web/*.html", "web/*.css", "web/*.js", "examples/*.json"]
