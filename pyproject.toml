@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fuse-factory-simulation"
+version = "1.0.0"
+description = "Deterministic discrete-event factory simulation and dispatch-policy optimization"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Atul Pandey" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Manufacturing",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = []
+
+[project.scripts]
+fuse = "fuse.cli:main"
+
+[tool.setuptools]
+packages = ["fuse"]

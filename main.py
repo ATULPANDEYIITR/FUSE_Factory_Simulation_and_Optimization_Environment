@@ -1,10 +1,7 @@
-"""
-FUSE_Factory_Simulation_and_Optimization_Environment
-"""
+"""Compatibility entry point for running FUSE from a source checkout."""
 
-def main():
-    print("Project initialized successfully.")
+from fuse.cli import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

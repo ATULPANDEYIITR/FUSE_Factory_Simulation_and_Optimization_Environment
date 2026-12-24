@@ -1,0 +1,42 @@
+{
+  "energy_price_per_kwh": 0.12,
+  "machines": [
+    {"id": "CUT-01", "name": "CNC Cutting Cell", "power_kw": 7.5},
+    {"id": "MILL-01", "name": "Precision Milling Cell", "power_kw": 11.0},
+    {"id": "ASSY-01", "name": "Assembly Station", "power_kw": 3.0, "available_from": 0.25}
+  ],
+  "jobs": [
+    {
+      "id": "ORD-1001", "release_time": 0, "due_time": 8.0, "weight": 3,
+      "operations": [
+        {"id": "cut", "family": "aluminium", "setup_time": 0.2, "processing_times": {"CUT-01": 1.8}},
+        {"id": "mill", "family": "precision", "setup_time": 0.3, "processing_times": {"MILL-01": 2.4}},
+        {"id": "assemble", "family": "small", "setup_time": 0.1, "processing_times": {"ASSY-01": 1.1}}
+      ]
+    },
+    {
+      "id": "ORD-1002", "release_time": 0.5, "due_time": 9.0, "weight": 2,
+      "operations": [
+        {"id": "cut", "family": "steel", "setup_time": 0.4, "processing_times": {"CUT-01": 2.2}},
+        {"id": "mill", "family": "standard", "setup_time": 0.2, "processing_times": {"MILL-01": 1.7}},
+        {"id": "assemble", "family": "large", "setup_time": 0.2, "processing_times": {"ASSY-01": 1.5}}
+      ]
+    },
+    {
+      "id": "ORD-1003", "release_time": 1.0, "due_time": 7.5, "weight": 1,
+      "operations": [
+        {"id": "cut", "family": "aluminium", "setup_time": 0.2, "processing_times": {"CUT-01": 1.2}},
+        {"id": "mill", "family": "precision", "setup_time": 0.3, "processing_times": {"MILL-01": 1.5}},
+        {"id": "assemble", "family": "small", "setup_time": 0.1, "processing_times": {"ASSY-01": 0.9}}
+      ]
+    },
+    {
+      "id": "ORD-1004", "release_time": 1.5, "due_time": 10.0, "weight": 1,
+      "operations": [
+        {"id": "cut", "family": "steel", "setup_time": 0.4, "processing_times": {"CUT-01": 1.6}},
+        {"id": "mill", "family": "standard", "setup_time": 0.2, "processing_times": {"MILL-01": 2.0}},
+        {"id": "assemble", "family": "large", "setup_time": 0.2, "processing_times": {"ASSY-01": 1.2}}
+      ]
+    }
+  ]
+}
