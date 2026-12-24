@@ -30,3 +30,15 @@
 2. Read back repository files and commits, inspect the workflow and final tree.
 3. Check whether GitHub Actions has started; report its actual status without claiming a pass if no run is available.
 4. Leave the original backup branch intact; create backup/release tags only when a tag-creation operation is available.
+
+
+### Browser dashboard delivery — 2026-12-24
+
+- Added a responsive local dashboard with scenario editing, validation, KPI cards, machine Gantt timeline, utilization, job ledger, policy comparison, and JSON export.
+- Added a standard-library HTTP server and `fuse serve`. The default listener is `127.0.0.1:8765`; the server applies request-size limits, static path constraints, and browser security headers.
+- Bundled dashboard assets and an example scenario in the Python package.
+- Added HTTP integration tests and JavaScript syntax validation to CI.
+- Authoring-environment verification before publication: 26 Python tests, CMake/C++17 build and CTest, offline wheel/install smoke checks, and a local HTTP API smoke test passed.
+- Hosted Python/C++ CI passed all four matrix jobs on the pre-dashboard revision. A new hosted run must verify the dashboard revision.
+- No hosted deployment configuration exists or is appropriate for this local operator dashboard. No public live URL is claimed; run `fuse serve` and open `http://127.0.0.1:8765`.
+- Environmental limits: direct fresh clone was blocked by DNS in this execution environment; online PEP 517 build isolation could not download build requirements, so local packaging used the installed setuptools backend without build isolation. GitHub connector actions do not expose tag or release creation; the `backup-before-agent` branch preserves the initial repository state.

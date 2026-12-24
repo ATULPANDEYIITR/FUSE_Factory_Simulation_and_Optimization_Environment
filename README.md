@@ -194,3 +194,18 @@ Copy `.env.example` to `.env` only when an environment-specific log level is nee
 ## Project governance
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`PLAN.md`](PLAN.md), [`PROGRESS.md`](PROGRESS.md), and [`CHANGELOG.md`](CHANGELOG.md). No license file existed in the source repository, so this work does not add or change a license.
+
+
+## Browser operations dashboard
+
+FUSE includes a dependency-free browser dashboard backed by the same simulation engine as the CLI. Start it locally:
+
+```bash
+fuse serve
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The service binds to loopback by default. Keep this default unless a trusted authentication and network boundary protects it; the dashboard is not designed as an unauthenticated public service.
+
+The dashboard provides scenario editing and validation, a machine-level Gantt schedule, completion and utilization KPIs, machine utilization, job tardiness, dispatch-policy comparison, and downloadable JSON results. The local API includes `GET /api/health`, `GET /api/example`, `POST /api/validate`, `POST /api/simulate`, and `POST /api/optimize`.
+
+The server uses Python's standard library only, limits request bodies, constrains static-file paths, returns JSON errors, and applies restrictive browser security headers. Dashboard assets and the example scenario are included in built distributions.

@@ -30,3 +30,13 @@
 - Optimization evaluates supported dispatch rules. It is a transparent heuristic search, not a claim of global mathematical optimality.
 - The C++17 target remains a small native single-machine SPT reference and smoke test. The full multi-machine engine is the Python implementation.
 - No new external runtime dependency, cloud service, credential, license, repository visibility change, or production resource is introduced.
+
+
+## Dashboard milestone
+
+- [x] Provide local operator UI over the simulation engine.
+- [x] Expose health, example, validation, simulation, and optimization endpoints.
+- [x] Include responsive schedule, resource, order, and policy views.
+- [x] Apply loopback-first binding, request limits, path constraints, and response security headers.
+- [x] Package static assets and add HTTP-level regression coverage.
+- [ ] Confirm hosted CI for the dashboard commit and perform a fresh clone verification.

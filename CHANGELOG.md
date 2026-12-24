@@ -8,3 +8,15 @@
 - Added throughput, flow time, waiting time, WIP, utilization, setup, tardiness, energy, and energy-cost metrics.
 - Added JSON CLI commands for validation, simulation, and optimization, plus an automotive-style example scenario.
 - Added Python unit/CLI tests, C++17 reference scheduler smoke test, GitHub Actions CI, and complete operating documentation.
+
+
+## [1.1.0] - 2026-12-24
+
+### Added
+
+- Responsive local browser operations dashboard with KPI summaries and machine-level Gantt timeline.
+- Machine utilization view, job performance ledger, and scenario JSON editor with validation.
+- Direct simulation, dispatch-policy comparison, and downloadable JSON results.
+- Loopback-first standard-library HTTP server with request-size limits, static path constraints, and security headers.
+- Packaged dashboard assets and example scenario.
+- HTTP integration tests and browser JavaScript syntax validation in CI.
