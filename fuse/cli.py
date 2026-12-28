@@ -13,8 +13,9 @@ from typing import Any, Sequence
 
 from . import __version__
 from .models import ConfigurationError, load_config
-from .optimizer import OBJECTIVES, optimize
+from .optimizer import OBJECTIVES, PARETO_OBJECTIVES, optimize, pareto_frontier
 from .simulator import POLICIES, simulate
+from .verification import verify_schedule
 
 LOGGER = logging.getLogger("fuse")
 
@@ -81,6 +82,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_output_options(optimize_parser)
 
+    pareto_parser = commands.add_parser("pareto", help="Identify non-dominated policy trade-offs.")
+    pareto_parser.add_argument("--config", required=True, type=Path, help="Scenario JSON file.")
+    pareto_parser.add_argument(
+        "--objectives", nargs="+", choices=PARETO_OBJECTIVES,
+        default=list(PARETO_OBJECTIVES[:3]),
+        help="Metrics to minimize (default: makespan, weighted tardiness, energy cost).",
+    )
+    pareto_parser.add_argument(
+        "--policies", nargs="+", choices=POLICIES, default=list(POLICIES),
+        help="Candidate dispatch rules (default: all supported rules).",
+    )
+    _add_output_options(pareto_parser)
+
+    verify_parser = commands.add_parser("verify", help="Verify a schedule result against its source scenario.")
+    verify_parser.add_argument("--config", required=True, type=Path, help="Source scenario JSON file.")
+    verify_parser.add_argument("--result", required=True, type=Path, help="Simulation result JSON file.")
+    _add_output_options(verify_parser)
+
     serve_parser = commands.add_parser("serve", help="Launch the local browser dashboard and JSON API.")
     serve_parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: loopback only).")
     serve_parser.add_argument("--port", type=int, default=8765, help="TCP port (default: 8765).")
@@ -104,6 +123,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         config = load_config(args.config)
+        verification_failed = False
         if args.command == "validate":
             report = {
                 "valid": True,
@@ -113,10 +133,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             }
         elif args.command == "simulate":
             report = simulate(config, args.policy)
-        else:
+        elif args.command == "optimize":
             report = optimize(config, args.objective, args.policies)
+        elif args.command == "pareto":
+            report = pareto_frontier(config, args.objectives, args.policies)
+        else:
+            try:
+                result_data = json.loads(args.result.expanduser().read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid JSON in result file '{args.result}': {exc.msg}") from exc
+            report = verify_schedule(config, result_data)
+            verification_failed = not report["valid"]
         _write_json(report, args.output, args.compact)
-        return 0
+        return 3 if verification_failed else 0
     except (ConfigurationError, ValueError, RuntimeError, OSError) as exc:
         LOGGER.debug("Command failed", exc_info=True)
         print(f"FUSE error: {exc}", file=sys.stderr)

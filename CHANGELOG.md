@@ -20,3 +20,25 @@
 - Loopback-first standard-library HTTP server with request-size limits, static path constraints, and security headers.
 - Packaged dashboard assets and example scenario.
 - HTTP integration tests and browser JavaScript syntax validation in CI.
+
+
+## [1.2.0] - 2026-12-28
+
+### Added
+
+- Multi-objective Pareto-frontier analysis for built-in dispatch policies.
+- `fuse pareto` CLI command with selectable makespan, weighted tardiness, energy cost, and setup-time objectives.
+- `POST /api/pareto` endpoint and dashboard view for non-dominated scheduling strategies.
+
+### Fixed
+
+- Corrected dashboard example test response unpacking.
+- Reworked oversized HTTP request testing to verify early rejection without racing a large client body write.
+- Enabled CI on feature branch pushes as well as the default branch.
+
+
+### Schedule verification
+
+- Added an independent schedule verifier for operation completeness, machine eligibility, processing/setup timing, precedence, machine non-overlap and completion metrics.
+- Added `fuse verify` with a distinct non-zero exit code for an invalid schedule.
+- Added `POST /api/verify` to the local JSON API.

@@ -12,6 +12,7 @@ The multi-machine engine is implemented in Python 3.11+ with no third-party runt
 - Family-change setup time after a machine has completed its first operation.
 - FIFO, shortest processing time (SPT), earliest due date (EDD), and critical-ratio dispatch rules.
 - Policy search for makespan, total tardiness, weighted tardiness, or energy cost minimization.
+- Multi-objective Pareto-frontier analysis across makespan, weighted tardiness, energy cost, and setup time.
 - Job-level completion, flow, waiting, and tardiness detail; operation-level schedule; machine-level utilization and energy.
 - Structured JSON output, input validation, deterministic tie-breaking, and automated tests.
 
@@ -24,6 +25,9 @@ python -m pip install .
 fuse validate --config examples/factory.json
 fuse simulate --config examples/factory.json --policy spt
 fuse optimize --config examples/factory.json --objective makespan
+fuse pareto --config examples/factory.json --objectives makespan weighted_tardiness energy_cost
+fuse simulate --config examples/factory.json --output results/run.json
+fuse verify --config examples/factory.json --result results/run.json
 ```
 
 From a source checkout, `python main.py ...` and `python -m fuse ...` are equivalent alternatives to the installed `fuse` command.
@@ -44,11 +48,15 @@ fuse --version
 fuse validate --config SCENARIO.json [--output FILE] [--compact]
 fuse simulate --config SCENARIO.json [--policy fifo|spt|edd|critical_ratio] [--output FILE] [--compact]
 fuse optimize --config SCENARIO.json [--objective makespan|total_tardiness|weighted_tardiness|energy_cost] [--policies POLICY ...] [--output FILE] [--compact]
+fuse pareto --config SCENARIO.json [--objectives makespan weighted_tardiness energy_cost total_setup_time] [--policies POLICY ...] [--output FILE] [--compact]
+fuse verify --config SCENARIO.json --result RESULT.json [--output FILE] [--compact]
 ```
 
 - `validate` checks the scenario and reports machine, job, and operation counts.
 - `simulate` runs one dispatch rule. The default is `spt`.
 - `optimize` evaluates each selected dispatch rule and returns the best result plus a candidate scoreboard. The default is to minimize makespan across all four rules.
+- `pareto` reports non-dominated dispatch rules across selected metrics. It compares built-in heuristics, not every possible schedule.
+- `verify` independently checks a result for complete operations, valid machine assignments, processing and setup durations, job precedence, machine exclusivity, and reported completion metrics. It returns exit code `3` when schedule violations are found.
 - Invalid input or an operational error is written to standard error and returns exit code `2`. Successful commands return `0`.
 - Set `FUSE_LOG_LEVEL=DEBUG`, `INFO`, `WARNING`, or `ERROR` to control diagnostic logging. The default is `WARNING`.
 
@@ -206,6 +214,6 @@ fuse serve
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The service binds to loopback by default. Keep this default unless a trusted authentication and network boundary protects it; the dashboard is not designed as an unauthenticated public service.
 
-The dashboard provides scenario editing and validation, a machine-level Gantt schedule, completion and utilization KPIs, machine utilization, job tardiness, dispatch-policy comparison, and downloadable JSON results. The local API includes `GET /api/health`, `GET /api/example`, `POST /api/validate`, `POST /api/simulate`, and `POST /api/optimize`.
+The dashboard provides scenario editing and validation, a machine-level Gantt schedule, completion and utilization KPIs, machine utilization, job tardiness, dispatch-policy comparison, Pareto-efficient policy trade-offs, and downloadable JSON results. The local API includes `GET /api/health`, `GET /api/example`, `POST /api/validate`, `POST /api/simulate`, and `POST /api/optimize`, `POST /api/pareto`, and `POST /api/verify`.
 
 The server uses Python's standard library only, limits request bodies, constrains static-file paths, returns JSON errors, and applies restrictive browser security headers. Dashboard assets and the example scenario are included in built distributions.

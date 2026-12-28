@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
@@ -69,10 +70,10 @@ class DashboardServerTests(unittest.TestCase):
         self.assertIn(b"/api/simulate", body)
 
     def test_example_scenario_is_available(self):
-        status, example = self.get("/api/example")
+        status, _, example = self.get("/api/example")
         self.assertEqual(status, 200)
         self.assertIn("machines", json.loads(example))
-    
+
     def test_validate_scenario(self):
         status, result = self.post("/api/validate", {"scenario": SCENARIO})
         self.assertEqual(status, 200)
@@ -89,6 +90,22 @@ class DashboardServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(result["best_policy"], {"fifo", "spt", "edd", "critical_ratio"})
 
+    def test_pareto_endpoint_returns_frontier(self):
+        status, result = self.post("/api/pareto", {"scenario": SCENARIO})
+        self.assertEqual(status, 200)
+        self.assertEqual(result["candidate_count"], 4)
+        self.assertGreaterEqual(result["frontier_count"], 1)
+
+    def test_verify_endpoint_accepts_a_valid_schedule(self):
+        from fuse.models import FactoryConfig
+        from fuse.simulator import simulate
+
+        scenario = SCENARIO
+        result = simulate(FactoryConfig.from_dict(scenario), "spt")
+        status, report = self.post("/api/verify", {"scenario": scenario, "result": result})
+        self.assertEqual(status, 200)
+        self.assertTrue(report["valid"], report["violations"])
+
     def test_bad_configuration_is_rejected(self):
         with self.assertRaises(HTTPError) as error:
             self.post("/api/simulate", {"scenario": {"machines": [], "jobs": []}, "policy": "spt"})
@@ -99,11 +116,26 @@ class DashboardServerTests(unittest.TestCase):
             self.get("/missing-endpoint")
         self.assertEqual(error.exception.code, 404)
 
-    def test_oversized_request_is_rejected(self):
-        request = Request(self.base + "/api/validate", data=b" " * (2 * 1024 * 1024 + 1), headers={"Content-Type": "application/json"}, method="POST")
-        with self.assertRaises(HTTPError) as error:
-            urlopen(request, timeout=3)
-        self.assertIn(error.exception.code, {400, 413})
+    def test_oversized_request_is_rejected_before_body_read(self):
+        content_length = 2 * 1024 * 1024 + 1
+        request = (
+            "POST /api/validate HTTP/1.1\r\n"
+            "Host: 127.0.0.1\r\n"
+            f"Content-Length: {content_length}\r\n"
+            "Content-Type: application/json\r\n"
+            "Connection: close\r\n\r\n"
+        ).encode("ascii")
+        with socket.create_connection(("127.0.0.1", self.server.server_port), timeout=3) as connection:
+            connection.sendall(request)
+            response = bytearray()
+            while b"\r\n\r\n" not in response:
+                chunk = connection.recv(4096)
+                if not chunk:
+                    break
+                response.extend(chunk)
+        status_line = bytes(response).split(b"\r\n", 1)[0]
+        self.assertIn(b" 413 ", status_line)
+
 
 if __name__ == "__main__":
     unittest.main()
