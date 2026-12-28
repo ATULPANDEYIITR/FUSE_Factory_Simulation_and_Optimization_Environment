@@ -159,7 +159,7 @@ def make_handler(
                     if not isinstance(policies, list) or not all(isinstance(item, str) for item in policies):
                         raise ValueError("policies must be an array of policy names.")
                     result = optimize(config, objective, policies)
-                else:
+                elif path == "/api/pareto":
                     objectives = request.get("objectives", list(PARETO_OBJECTIVES[:3]))
                     if not isinstance(objectives, list) or not all(isinstance(item, str) for item in objectives):
                         raise ValueError("objectives must be an array of metric names.")
@@ -167,7 +167,7 @@ def make_handler(
                     if not isinstance(policies, list) or not all(isinstance(item, str) for item in policies):
                         raise ValueError("policies must be an array of policy names.")
                     result = pareto_frontier(config, objectives, policies)
-                elif path == "/api/verify":
+                else:
                     result = verify_schedule(config, request.get("result"))
                 self._send_json(HTTPStatus.OK, result)
             except OverflowError as exc:
