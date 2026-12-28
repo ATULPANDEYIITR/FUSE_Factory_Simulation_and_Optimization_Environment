@@ -35,3 +35,10 @@
 - Corrected dashboard example test response unpacking.
 - Reworked oversized HTTP request testing to verify early rejection without racing a large client body write.
 - Enabled CI on feature branch pushes as well as the default branch.
+
+
+### Schedule verification
+
+- Added an independent schedule verifier for operation completeness, machine eligibility, processing/setup timing, precedence, machine non-overlap and completion metrics.
+- Added `fuse verify` with a distinct non-zero exit code for an invalid schedule.
+- Added `POST /api/verify` to the local JSON API.

@@ -96,6 +96,16 @@ class DashboardServerTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 4)
         self.assertGreaterEqual(result["frontier_count"], 1)
 
+    def test_verify_endpoint_accepts_a_valid_schedule(self):
+        from fuse.models import FactoryConfig
+        from fuse.simulator import simulate
+
+        scenario = SCENARIO
+        result = simulate(FactoryConfig.from_dict(scenario), "spt")
+        status, report = self.post("/api/verify", {"scenario": scenario, "result": result})
+        self.assertEqual(status, 200)
+        self.assertTrue(report["valid"], report["violations"])
+
     def test_bad_configuration_is_rejected(self):
         with self.assertRaises(HTTPError) as error:
             self.post("/api/simulate", {"scenario": {"machines": [], "jobs": []}, "policy": "spt"})

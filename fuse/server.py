@@ -15,6 +15,7 @@ from . import __version__
 from .models import ConfigurationError, FactoryConfig
 from .optimizer import OBJECTIVES, PARETO_OBJECTIVES, optimize, pareto_frontier
 from .simulator import POLICIES, simulate
+from .verification import verify_schedule
 
 LOGGER = logging.getLogger("fuse.server")
 PACKAGE_ROOT = Path(__file__).resolve().parent
@@ -132,7 +133,7 @@ def make_handler(
 
         def do_POST(self) -> None:  # noqa: N802 - standard library handler API
             path = urlsplit(self.path).path
-            if path not in ("/api/validate", "/api/simulate", "/api/optimize", "/api/pareto"):
+            if path not in ("/api/validate", "/api/simulate", "/api/optimize", "/api/pareto", "/api/verify"):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "API endpoint not found."})
                 return
             try:
@@ -166,6 +167,8 @@ def make_handler(
                     if not isinstance(policies, list) or not all(isinstance(item, str) for item in policies):
                         raise ValueError("policies must be an array of policy names.")
                     result = pareto_frontier(config, objectives, policies)
+                elif path == "/api/verify":
+                    result = verify_schedule(config, request.get("result"))
                 self._send_json(HTTPStatus.OK, result)
             except OverflowError as exc:
                 self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": str(exc)})
