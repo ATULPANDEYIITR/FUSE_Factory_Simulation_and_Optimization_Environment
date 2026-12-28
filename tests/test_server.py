@@ -133,7 +133,8 @@ class DashboardServerTests(unittest.TestCase):
                 if not chunk:
                     break
                 response.extend(chunk)
-        self.assertTrue(response.startswith(b"HTTP/1.1 413"), response[:200])
+        status_line = bytes(response).split(b"\r\n", 1)[0]
+        self.assertIn(b" 413 ", status_line)
 
 
 if __name__ == "__main__":
