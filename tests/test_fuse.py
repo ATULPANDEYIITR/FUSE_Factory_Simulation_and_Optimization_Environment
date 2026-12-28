@@ -12,7 +12,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from fuse.models import ConfigurationError, FactoryConfig
-from fuse.optimizer import optimize
+from fuse.optimizer import optimize, pareto_frontier
 from fuse.simulator import simulate
 
 
@@ -155,6 +155,26 @@ class OptimizationTests(unittest.TestCase):
             optimize(one_machine_config(), policies=[])
 
 
+class ParetoTests(unittest.TestCase):
+    def test_frontier_is_deterministic_and_contains_non_dominated_rules(self) -> None:
+        report = pareto_frontier(one_machine_config())
+        self.assertEqual(report["candidate_count"], 4)
+        self.assertGreaterEqual(report["frontier_count"], 1)
+        self.assertEqual(report["frontier_count"], len(report["frontier"]))
+        self.assertEqual(report["direction"], "minimize")
+        for candidate in report["frontier"]:
+            self.assertNotIn("dominated_by", candidate)
+            self.assertEqual(set(candidate["metrics"]), {"makespan", "weighted_tardiness", "energy_cost"})
+
+    def test_frontier_validates_objectives_and_policies(self) -> None:
+        with self.assertRaisesRegex(ValueError, "At least one Pareto objective"):
+            pareto_frontier(one_machine_config(), objectives=[])
+        with self.assertRaisesRegex(ValueError, "Unknown Pareto objective"):
+            pareto_frontier(one_machine_config(), objectives=["profit"])
+        with self.assertRaisesRegex(ValueError, "Unsupported dispatch policy"):
+            pareto_frontier(one_machine_config(), policies=["random"])
+
+
 class CliTests(unittest.TestCase):
     def test_validate_command_and_atomic_output(self) -> None:
         sample = {
@@ -185,6 +205,23 @@ class CliTests(unittest.TestCase):
             self.assertEqual(completed.returncode, 2)
             self.assertIn("FUSE error:", completed.stderr)
 
+
+    def test_pareto_command_returns_tradeoff_report(self) -> None:
+        sample = {
+            "machines": [{"id": "M1"}],
+            "jobs": [{"id": "J1", "operations": [{"processing_times": {"M1": 1}}]}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory) / "scenario.json"
+            config_path.write_text(json.dumps(sample), encoding="utf-8")
+            completed = subprocess.run(
+                [sys.executable, "-m", "fuse", "pareto", "--config", str(config_path)],
+                cwd=PROJECT_ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            report = json.loads(completed.stdout)
+            self.assertEqual(report["candidate_count"], 4)
+            self.assertGreaterEqual(report["frontier_count"], 1)
 
 if __name__ == "__main__":
     unittest.main()

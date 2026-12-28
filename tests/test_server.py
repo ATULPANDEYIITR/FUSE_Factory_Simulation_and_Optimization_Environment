@@ -90,6 +90,12 @@ class DashboardServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(result["best_policy"], {"fifo", "spt", "edd", "critical_ratio"})
 
+    def test_pareto_endpoint_returns_frontier(self):
+        status, result = self.post("/api/pareto", {"scenario": SCENARIO})
+        self.assertEqual(status, 200)
+        self.assertEqual(result["candidate_count"], 4)
+        self.assertGreaterEqual(result["frontier_count"], 1)
+
     def test_bad_configuration_is_rejected(self):
         with self.assertRaises(HTTPError) as error:
             self.post("/api/simulate", {"scenario": {"machines": [], "jobs": []}, "policy": "spt"})
