@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
@@ -69,10 +70,10 @@ class DashboardServerTests(unittest.TestCase):
         self.assertIn(b"/api/simulate", body)
 
     def test_example_scenario_is_available(self):
-        status, example = self.get("/api/example")
+        status, _, example = self.get("/api/example")
         self.assertEqual(status, 200)
         self.assertIn("machines", json.loads(example))
-    
+
     def test_validate_scenario(self):
         status, result = self.post("/api/validate", {"scenario": SCENARIO})
         self.assertEqual(status, 200)
@@ -99,11 +100,25 @@ class DashboardServerTests(unittest.TestCase):
             self.get("/missing-endpoint")
         self.assertEqual(error.exception.code, 404)
 
-    def test_oversized_request_is_rejected(self):
-        request = Request(self.base + "/api/validate", data=b" " * (2 * 1024 * 1024 + 1), headers={"Content-Type": "application/json"}, method="POST")
-        with self.assertRaises(HTTPError) as error:
-            urlopen(request, timeout=3)
-        self.assertIn(error.exception.code, {400, 413})
+    def test_oversized_request_is_rejected_before_body_read(self):
+        content_length = 2 * 1024 * 1024 + 1
+        request = (
+            "POST /api/validate HTTP/1.1\r\n"
+            "Host: 127.0.0.1\r\n"
+            f"Content-Length: {content_length}\r\n"
+            "Content-Type: application/json\r\n"
+            "Connection: close\r\n\r\n"
+        ).encode("ascii")
+        with socket.create_connection(("127.0.0.1", self.server.server_port), timeout=3) as connection:
+            connection.sendall(request)
+            response = bytearray()
+            while b"\r\n\r\n" not in response:
+                chunk = connection.recv(4096)
+                if not chunk:
+                    break
+                response.extend(chunk)
+        self.assertTrue(response.startswith(b"HTTP/1.1 413"), response[:200])
+
 
 if __name__ == "__main__":
     unittest.main()
